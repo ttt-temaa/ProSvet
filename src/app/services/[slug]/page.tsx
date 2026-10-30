@@ -3,7 +3,6 @@ import { getService, services } from "@/data/services";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { Container, Section } from "@/components/ui/Container";
-import { CtaBand } from "@/components/ui/CtaBand";
 import { PaybackCalculator } from "@/components/calc/PaybackCalculator";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { pageMeta, jsonLdService } from "@/lib/seo";
@@ -31,8 +30,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   if (!s) notFound();
   const isModern = slug === "modernizatsiya";
   const isDesign = slug === "proektirovanie";
-  const isPodbor = slug === "podbor";
-  const hideBottomCta = isDesign || isPodbor;
 
   return (
     <>
@@ -105,7 +102,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           )}
         </Container>
       </Section>
-      {!hideBottomCta && <CtaBand />}
     </>
   );
 }
