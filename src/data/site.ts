@@ -67,6 +67,7 @@ export const footerNav = {
     { href: "/services/postavka", label: "Поставка" },
     { href: "/services/montazh", label: "Монтаж" },
     { href: "/services/modernizatsiya", label: "Модернизация" },
+    { href: "/services/konsultaciya", label: "Консультация" },
   ],
 } as const;
 
