@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { services, servicesPage } from "@/data/services";
+import { services } from "@/data/services";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CtaBand } from "@/components/ui/CtaBand";
-import { Container, H2, Section } from "@/components/ui/Container";
+import { Container, Section } from "@/components/ui/Container";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Услуги: проектирование, подбор, поставка и монтаж освещения",
   description:
-    "Проектирование, подбор оборудования, поставка, монтаж, модернизация и консультация. Поставка светотехники российского производства на любые типы объектов.",
+    "Проектирование, подбор оборудования, поставка, монтаж, модернизация и консультация. Чебоксары, объекты по всей России.",
   path: "/services",
 });
 
@@ -44,30 +44,14 @@ export default function ServicesPage() {
               >
                 <p className="text-xs text-muted">0{i + 1}</p>
                 <h2 className="mt-2 text-xl font-semibold tracking-[-0.03em]">{s.short}</h2>
-                <p className="mt-2 text-sm text-muted">{s.hero}</p>
+                <p className="mt-2 text-sm text-muted">{s.card ?? s.hero}</p>
                 <span className="mt-4 inline-block text-sm font-semibold">Подробнее →</span>
               </Link>
             ))}
           </div>
         </Container>
       </Section>
-
-      <Section className="bg-soft">
-        <Container>
-          <H2>{servicesPage.title}</H2>
-          <p className="mt-5 max-w-3xl text-lg text-muted">{servicesPage.lead}</p>
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
-            {servicesPage.items.map((s) => (
-              <div key={s.n} className="rounded-3xl bg-white p-6">
-                <p className="text-xs text-muted">{s.n}</p>
-                <h3 className="mt-2 text-xl font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm text-muted">{s.text}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
-      <CtaBand title="Обсудим поставку на ваш объект" />
+      <CtaBand title="Обсудим задачу по освещению" />
     </>
   );
 }

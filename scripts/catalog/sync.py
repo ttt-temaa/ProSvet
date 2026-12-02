@@ -580,7 +580,7 @@ def main() -> None:
         "varton": lambda: sync_varton(limit),
         "promled": sync_promled,
     }
-    keys = [only] if only in runners else list(runners)
+    keys = [only] if only in runners else [k for k in runners if k != "efir"]
     for k in keys:
         print(f"=== {k} ===", flush=True)
         try:

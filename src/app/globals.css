@@ -31,10 +31,18 @@ html {
   }
 }
 
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-montserrat), "Montserrat", sans-serif;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
   text-rendering: optimizeLegibility;
   padding-bottom: env(safe-area-inset-bottom);
 }

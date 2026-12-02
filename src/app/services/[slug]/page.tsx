@@ -38,8 +38,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <Container>
           <Breadcrumbs items={[{ href: "/services", label: "Услуги" }, { label: s.short }]} />
           <h1 className="max-w-4xl text-4xl font-semibold tracking-[-0.04em] md:text-5xl">{s.title}</h1>
-          <p className="mt-5 max-w-2xl text-lg text-muted">{s.hero}</p>
-          <p className="mt-3 max-w-2xl text-muted">{s.lead}</p>
+          <p className="mt-5 max-w-3xl text-lg text-muted">{s.hero}</p>
+          {s.lead ? <p className="mt-3 max-w-2xl text-muted">{s.lead}</p> : null}
           <div className="mt-6 flex flex-wrap gap-3">
             {isModern ? (
               <Button href="#calc">{s.cta}</Button>

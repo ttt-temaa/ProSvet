@@ -8,7 +8,7 @@ export const clients = [
   { name: "Фабрика Юкка", href: "https://dveri-yukka.ru/o-kompanii", logo: "/images/clients/yukka.svg" },
   { name: "Перкарбонат", href: "http://www.percarbonat.ru/", logo: "/images/clients/percarbonat.png" },
   { name: "КЗСП", href: "https://xn--g1afqh.xn--p1ai/company", logo: "/images/clients/kzsp.svg", onDark: true },
-  { name: "АО Лама", href: "https://www.xn--80aaa6bgj.xn--p1ai/", logo: "/images/clients/aolama.png" },
+  { name: "АО Лама", href: "https://www.xn--80aaa6bgj.xn--p1ai/", logo: "/images/clients/aolama.png", onDark: true },
   { name: "АО Салют", href: "https://ao-salut.ru/", logo: "/images/clients/salut.png" },
   { name: "ЧЗСА", href: "https://chzsa.ru/", logo: "/images/clients/chzsa.png" },
   { name: "Santek", href: "https://santek.ru/", logo: "/images/clients/santek.svg" },

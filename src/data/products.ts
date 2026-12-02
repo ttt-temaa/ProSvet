@@ -32,7 +32,9 @@ function sanitize(p: Product): Product {
   return { ...p, image, images: images.length ? images : [image], flux, power, ip };
 }
 
-export const products: Product[] = ((catalog.products ?? []) as Product[]).map(sanitize);
+export const products: Product[] = ((catalog.products ?? []) as Product[])
+  .filter((p) => p.brandSlug !== "efir")
+  .map(sanitize);
 
 export const catalogSyncedAt = catalog.syncedAt as string;
 

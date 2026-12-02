@@ -64,8 +64,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru">
-      <body className={`${montserrat.variable} font-sans antialiased`}>
+    <html lang="ru" className={montserrat.className}>
+      <body className={`${montserrat.variable} ${montserrat.className} font-sans antialiased`}>
         <JsonLd data={{ "@context": "https://schema.org", "@graph": [jsonLdOrg, jsonLdWebsite] }} />
         <YandexMetrika />
         <TrackAttribution />
