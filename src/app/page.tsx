@@ -51,7 +51,7 @@ export default function HomePage() {
       <Section className="bg-soft py-16 md:py-24">
         <Container>
           <p className="max-w-3xl text-lg text-muted md:text-xl">
-            Более 5 лет помогаем коммерческим предприятиям и государственным учреждениям решать задачи освещения любой сложности и масштаба
+            Более 6 лет помогаем коммерческим предприятиям и государственным учреждениям решать задачи освещения любой сложности и масштаба
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[

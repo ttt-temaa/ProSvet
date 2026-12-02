@@ -18,7 +18,7 @@ export const site = {
   maxHref: "https://max.ru",
   coords: { lat: 56.143, lon: 47.252 },
   stats: {
-    years: "5+",
+    years: "6+",
     yearsLabel: "лет на рынке",
     objects: "150+",
     objectsLabel: "реализованных объектов",
