@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getCategory, getProduct, products } from "@/data/products";
+import { getCategory, getProduct, getSeriesProducts, products } from "@/data/products";
 import { solutions } from "@/data/solutions";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
@@ -8,10 +8,13 @@ import { Container, H2, Section } from "@/components/ui/Container";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { pageMeta, jsonLdProduct } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
-import Image from "next/image";
+import { ProductGallery } from "@/components/catalog/CatalogMedia";
+
+export const dynamicParams = true;
+export const revalidate = 86400;
 
 export function generateStaticParams() {
-  return products.map((p) => ({ category: p.category, product: p.slug }));
+  return products.slice(0, 400).map((p) => ({ category: p.category, product: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ category: string; product: string }> }) {
@@ -29,9 +32,11 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
 
 export default async function ProductPage({ params }: { params: Promise<{ category: string; product: string }> }) {
   const { category, product } = await params;
-  const item = getProduct(product);
+  const item = getProduct(product, category) ?? getProduct(product);
   const cat = getCategory(category);
   if (!item || !cat) notFound();
+  const mods = getSeriesProducts(item.brandSlug, item.series).filter((p) => p.slug !== item.slug);
+  const images = item.images?.length ? item.images : [item.image];
 
   return (
     <Section className="pt-10">
@@ -54,27 +59,23 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
           ]}
         />
         <div className="grid gap-8 lg:grid-cols-2">
-          <div className="relative overflow-hidden rounded-3xl bg-soft">
-            <Image
-              src={item.image}
-              alt={`${item.name}, артикул ${item.sku}`}
-              width={1200}
-              height={900}
-              className="h-full w-full object-cover"
-              priority
-            />
-          </div>
+          <ProductGallery images={images} alt={`${item.name}, артикул ${item.sku}`} />
           <div>
             <p className="text-sm text-muted">
-              {item.brand} · {item.sku}
+              {item.brand}
+              {item.series ? ` · серия ${item.series}` : ""} · {item.sku}
             </p>
             <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">{item.name}</h1>
             <p className="mt-4 text-muted">{item.description}</p>
             <ul className="mt-6 grid grid-cols-2 gap-3 text-sm">
-              <li className="rounded-2xl bg-soft p-3">Мощность: {item.power} Вт</li>
-              <li className="rounded-2xl bg-soft p-3">Поток: {item.flux.toLocaleString("ru-RU")} лм</li>
+              <li className="rounded-2xl bg-soft p-3">Мощность: {item.power ? `${item.power} Вт` : "по запросу"}</li>
+              <li className="rounded-2xl bg-soft p-3">
+                Поток: {item.flux ? `${item.flux.toLocaleString("ru-RU")} лм` : "по запросу"}
+              </li>
               <li className="rounded-2xl bg-soft p-3">IP: {item.ip}</li>
               <li className="rounded-2xl bg-soft p-3">CCT: {item.cct}</li>
+              <li className="rounded-2xl bg-soft p-3">CRI: {item.cri}</li>
+              <li className="rounded-2xl bg-soft p-3">Напряжение: {item.voltage}</li>
             </ul>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button href="#kp">Запросить стоимость</Button>
@@ -82,8 +83,52 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
                 Получить КП
               </Button>
             </div>
+            {item.sourceUrl && (
+              <p className="mt-4 text-xs text-muted">
+                Данные производителя.{" "}
+                <a href={item.sourceUrl} className="underline" rel="nofollow noopener" target="_blank">
+                  Страница на сайте завода
+                </a>
+              </p>
+            )}
           </div>
         </div>
+
+        {mods.length > 0 && (
+          <div className="mt-16">
+            <H2>Модификации серии</H2>
+            <div className="mt-6 overflow-x-auto rounded-3xl border border-line">
+              <table className="w-full min-w-[640px] text-sm">
+                <thead className="bg-soft text-left">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Модель</th>
+                    <th className="px-4 py-3 font-medium">Артикул</th>
+                    <th className="px-4 py-3 font-medium">Вт</th>
+                    <th className="px-4 py-3 font-medium">лм</th>
+                    <th className="px-4 py-3 font-medium">IP</th>
+                    <th className="px-4 py-3 font-medium" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {mods.slice(0, 40).map((m) => (
+                    <tr key={m.slug} className="border-t border-line">
+                      <td className="px-4 py-3">{m.name}</td>
+                      <td className="px-4 py-3 text-muted">{m.sku}</td>
+                      <td className="px-4 py-3">{m.power || "—"}</td>
+                      <td className="px-4 py-3">{m.flux || "—"}</td>
+                      <td className="px-4 py-3">{m.ip}</td>
+                      <td className="px-4 py-3">
+                        <Link href={`/catalog/${m.category}/${m.slug}`} className="font-semibold underline">
+                          Открыть
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         <div className="mt-16">
           <H2>Технические характеристики</H2>
@@ -99,33 +144,42 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
           </table>
         </div>
 
-        <div className="mt-16">
-          <H2>Где применяется</H2>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {item.applications.map((a) => {
-              const sol = solutions.find((s) => s.cardTitle.includes(a.split(" ")[0]) || s.cardText.includes(a));
-              return (
-                <Link key={a} href={sol ? `/solutions/${sol.slug}` : "/solutions"} className="rounded-full bg-soft px-4 py-2 text-sm">
-                  {a}
-                </Link>
-              );
-            })}
+        {item.applications.length > 0 && (
+          <div className="mt-16">
+            <H2>Где применяется</H2>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {item.applications.map((a) => {
+                const sol = solutions.find((s) => s.cardTitle.includes(a.split(" ")[0]) || s.cardText.includes(a));
+                return (
+                  <Link key={a} href={sol ? `/solutions/${sol.slug}` : "/solutions"} className="rounded-full bg-soft px-4 py-2 text-sm">
+                    {a}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="mt-16 grid gap-6 lg:grid-cols-2">
           <div className="rounded-3xl bg-soft p-6">
-            <h2 className="text-2xl font-semibold">Документация</h2>
-            <p className="mt-3 text-muted">[ОЖИДАЕМ ДОКУМЕНТЫ ДЛЯ ПУБЛИКАЦИИ]: паспорт, сертификат, технический лист, монтажная инструкция.</p>
+            <h2 className="text-2xl font-semibold">Поставка и монтаж под ключ</h2>
+            <p className="mt-3 text-muted">
+              ООО «Про Свет» поставляет оборудование завода {item.brand} и выполняет установку. Паспорт, сертификат и
+              монтажную схему приложим к коммерческому предложению.
+            </p>
             <Button href="#kp" className="mt-4">
               Получить документацию
             </Button>
           </div>
           <div id="kp" className="rounded-3xl border border-line p-6">
-            <h2 className="text-2xl font-semibold">Подходит для проекта?</h2>
-            <p className="mt-2 text-sm text-muted">Запросите стоимость или полный подбор под объект.</p>
+            <h2 className="text-2xl font-semibold">Заявка на {item.sku}</h2>
+            <p className="mt-2 text-sm text-muted">Стоимость, сроки поставки и монтаж под ваш объект.</p>
             <div className="mt-4">
-              <LeadForm intent="kp" compact extra={{ sku: item.sku, product: item.name }} />
+              <LeadForm
+                intent="kp"
+                compact
+                extra={{ sku: item.sku, product: item.name, brand: item.brand, series: item.series ?? "" }}
+              />
             </div>
           </div>
         </div>

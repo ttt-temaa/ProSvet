@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "catalog:sync": "python3 scripts/catalog/sync.py"
   },
   "dependencies": {
     "next": "^15.5.2",

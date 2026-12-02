@@ -1,4 +1,4 @@
-import { categories, getProductsByBrand, products } from "@/data/products";
+import { categories, catalogSyncedAt, getProductsByBrand, paginate, products } from "@/data/products";
 import { getBrand } from "@/data/brands";
 import { ProductCard } from "@/components/cards/ProductCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -6,22 +6,43 @@ import { Button } from "@/components/ui/Button";
 import { Container, Section } from "@/components/ui/Container";
 import { pageMeta } from "@/lib/seo";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
+import { Pagination } from "@/components/catalog/Pagination";
+
+export const revalidate = 86400;
 
 export const metadata = pageMeta({
   title: "Каталог LED-светильников — подбор под объект и запрос КП",
   description:
-    "Промышленные, офисные, школьные, медицинские, уличные и парковые светильники. Подбор под ТЗ и бюджет, без привязки к одному заводу. Чебоксары, поставка по РФ.",
+    "Каталоги EFIR, Проспект, Varton и PromLED. Подбор под ТЗ и бюджет, поставка и монтаж под ключ. Чебоксары, поставка по РФ.",
   path: "/catalog",
 });
 
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ brand?: string }>;
+  searchParams: Promise<{ brand?: string; page?: string; q?: string }>;
 }) {
-  const { brand } = await searchParams;
+  const { brand, page, q } = await searchParams;
   const activeBrand = brand ? getBrand(brand) : undefined;
-  const list = activeBrand ? getProductsByBrand(activeBrand.slug) : products;
+  let list = activeBrand ? getProductsByBrand(activeBrand.slug) : products;
+  if (q?.trim()) {
+    const s = q.trim().toLowerCase();
+    list = list.filter(
+      (p) =>
+        p.name.toLowerCase().includes(s) ||
+        p.sku.toLowerCase().includes(s) ||
+        p.series?.toLowerCase().includes(s),
+    );
+  }
+  const paged = paginate(list, Number(page) || 1);
+  const qs = (n: number) => {
+    const sp = new URLSearchParams();
+    if (brand) sp.set("brand", brand);
+    if (q) sp.set("q", q);
+    if (n > 1) sp.set("page", String(n));
+    const t = sp.toString();
+    return t ? `/catalog?${t}` : "/catalog";
+  };
 
   return (
     <Section className="pt-10">
@@ -29,8 +50,14 @@ export default async function CatalogPage({
         <Breadcrumbs items={[{ label: "Каталог" }]} />
         <h1 className="text-4xl font-semibold tracking-[-0.04em] md:text-5xl">Каталог светотехнического оборудования</h1>
         <p className="mt-4 max-w-2xl text-muted">
-          Подберём оборудование под характеристики объекта, техническое задание и бюджет. Если модели нет в спецификации — пришлите задачу.
+          Линейки заводов-партнёров в фирменной подаче Про Свет: характеристики, модификации и заявка на каждый артикул.
+          Подберём под объект и смонтируем под ключ.
         </p>
+        {catalogSyncedAt && (
+          <p className="mt-3 text-xs text-muted">
+            Позиций в каталоге: {products.length}. Обновление с сайтов заводов: {catalogSyncedAt.replace("T", " ").replace("Z", " UTC")}.
+          </p>
+        )}
         {activeBrand && (
           <p className="mt-4 text-sm">
             Производитель: <span className="font-semibold">{activeBrand.name}</span>{" "}
@@ -49,16 +76,24 @@ export default async function CatalogPage({
                 </a>
               ))}
             </div>
-            {list.length > 0 ? (
-              <div className="grid gap-5 md:grid-cols-2">
-                {list.map((p) => (
-                  <ProductCard key={p.slug} product={p} />
-                ))}
-              </div>
+            {paged.items.length > 0 ? (
+              <>
+                <p className="mb-4 text-sm text-muted">
+                  Показано {paged.items.length} из {paged.total}
+                </p>
+                <div className="grid gap-5 md:grid-cols-2">
+                  {paged.items.map((p) => (
+                    <ProductCard key={p.slug} product={p} />
+                  ))}
+                </div>
+                <Pagination page={paged.page} pages={paged.pages} hrefFor={qs} />
+              </>
             ) : (
               <div className="rounded-3xl bg-soft p-8">
-                <p className="font-semibold">Каталог этого производителя загрузим после согласования</p>
-                <p className="mt-2 text-sm text-muted">Пока можно оставить задачу — подберём оборудование из линейки завода.</p>
+                <p className="font-semibold">Позиции загружаются или отсутствуют в этой выборке</p>
+                <p className="mt-2 text-sm text-muted">
+                  Оставьте задачу — подберём оборудование из линеек EFIR, Проспект, Varton и PromLED.
+                </p>
                 <Button href="/quiz" className="mt-4">
                   Получить подбор
                 </Button>

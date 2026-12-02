@@ -19,6 +19,9 @@ export function CatalogFilters({ brand }: { brand?: string }) {
       <fieldset>
         <legend className="mb-2 font-semibold">Производитель</legend>
         <div className="grid gap-1">
+          <a href="/catalog" className={!brand ? "font-semibold text-ink" : "text-muted hover:text-ink"}>
+            Все заводы
+          </a>
           {brands.map((b) => (
             <a
               key={b.slug}
@@ -26,18 +29,14 @@ export function CatalogFilters({ brand }: { brand?: string }) {
               className={brand === b.slug ? "font-semibold text-ink" : "text-muted hover:text-ink"}
             >
               {b.name}
+              {b.sync === "api" ? " · API" : ""}
             </a>
           ))}
         </div>
       </fieldset>
-      {["Назначение", "Мощность", "Световой поток", "Цветовая температура", "Степень защиты", "Способ монтажа"].map(
-        (f) => (
-          <fieldset key={f}>
-            <legend className="mb-2 font-semibold">{f}</legend>
-            <p className="text-muted">Появится после загрузки полного каталога заказчика.</p>
-          </fieldset>
-        ),
-      )}
+      <p className="text-xs text-muted">
+        Каталог синхронизируется с сайтами заводов. PromLED обновляется по дилерскому API, если задан ключ.
+      </p>
     </div>
   );
 

@@ -1,44 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { products, categories } from "@/data/products";
-import { projects } from "@/data/projects";
-import { services } from "@/data/services";
 
 export function SearchBox() {
   const [q, setQ] = useState("");
-  const query = q.trim().toLowerCase();
+  const [results, setResults] = useState<{ href: string; title: string; meta: string }[]>([]);
 
-  const results = useMemo(() => {
-    if (query.length < 2) return [];
-    const items: { href: string; title: string; meta: string }[] = [];
-    products.forEach((p) => {
-      if ([p.name, p.sku, p.brand, p.brandSlug].join(" ").toLowerCase().includes(query)) {
-        items.push({
-          href: `/catalog/${p.category}/${p.slug}`,
-          title: p.name,
-          meta: p.sku,
-        });
-      }
-    });
-    categories.forEach((c) => {
-      if (c.name.toLowerCase().includes(query)) {
-        items.push({ href: `/catalog/${c.slug}`, title: c.name, meta: "Категория" });
-      }
-    });
-    projects.forEach((p) => {
-      if ([p.title, p.city, p.industryLabel].join(" ").toLowerCase().includes(query)) {
-        items.push({ href: `/projects/${p.slug}`, title: p.title, meta: "Проект" });
-      }
-    });
-    services.forEach((s) => {
-      if (s.title.toLowerCase().includes(query) || s.short.toLowerCase().includes(query)) {
-        items.push({ href: `/services/${s.slug}`, title: s.short, meta: "Услуга" });
-      }
-    });
-    return items.slice(0, 8);
-  }, [query]);
+  useEffect(() => {
+    const query = q.trim();
+    if (query.length < 2) {
+      setResults([]);
+      return;
+    }
+    const t = setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(query)}`)
+        .then((r) => r.json())
+        .then((d) => setResults(d.items ?? []))
+        .catch(() => setResults([]));
+    }, 200);
+    return () => clearTimeout(t);
+  }, [q]);
 
   return (
     <div className="relative hidden w-56 lg:block xl:w-64">
