@@ -29,7 +29,6 @@ export function CatalogFilters({ brand }: { brand?: string }) {
               className={brand === b.slug ? "font-semibold text-ink" : "text-muted hover:text-ink"}
             >
               {b.name}
-              {b.sync === "api" ? " · API" : ""}
             </a>
           ))}
         </div>

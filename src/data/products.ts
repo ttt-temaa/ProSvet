@@ -15,18 +15,24 @@ export const categories: { slug: ProductCategory; name: string; short: string; d
 ];
 
 function isPhoto(url: string) {
-  return /\.(jpe?g|png|webp)(\?|$)/i.test(url) && !url.includes("#") && !url.includes("70_70");
+  const u = url.toLowerCase();
+  if (!/\.(jpe?g|png|webp)(\?|$)/i.test(url) || url.includes("#") || url.includes("70_70")) return false;
+  if (u.includes("prospect-logo") || u.includes("/local/templates/")) return false;
+  if (u.includes("www.varton.ru/upload/iblock/")) return false;
+  return true;
 }
 
 function sanitize(p: Product): Product {
   const images = (p.images ?? []).filter(isPhoto);
   const image = isPhoto(p.image) ? p.image : images[0] ?? "/images/catalog-placeholder.svg";
-  const flux =
-    p.flux ||
-    Number((p.specs.find((s) => /световой поток|лм/i.test(s.label))?.value ?? "").replace(/\s/g, "").replace(",", ".")) ||
-    0;
+  const fluxSpec = p.specs.find((s) => /световой поток/i.test(s.label) && !/пульсац/i.test(s.label));
+  const powerSpec = p.specs.find((s) => /мощность/i.test(s.label) && !/коэффициент/i.test(s.label));
+  const flux = Number((fluxSpec?.value ?? "").replace(/\s/g, "").replace(",", ".")) || (p.flux > 50 ? p.flux : 0);
+  const nameWatt = p.name.match(/(\d+(?:[.,]\d+)?)\s*Вт/i);
   const power =
-    p.power || Number((p.specs.find((s) => /мощност/i.test(s.label))?.value ?? "").replace(",", ".")) || 0;
+    Number((powerSpec?.value ?? "").replace(",", ".")) ||
+    (nameWatt ? Number(nameWatt[1].replace(",", ".")) : 0) ||
+    (p.power >= 3 ? p.power : 0);
   const ipSpec = p.specs.find((s) => /^ip$/i.test(s.label) || /степень защиты/i.test(s.label));
   const ip = p.ip !== "—" ? p.ip : ipSpec ? `IP${ipSpec.value.replace(/\D/g, "").slice(0, 2)}` : p.ip;
   return { ...p, image, images: images.length ? images : [image], flux, power, ip };

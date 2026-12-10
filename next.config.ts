@@ -19,6 +19,28 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "api.promled.com" },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/projects/proekcionnyy-perekhod-kugesi-2",
+        destination: "/projects/proekcionnyy-perekhod-kugesi",
+        permanent: true,
+      },
+      ...[
+        "sobornaya-ploshchad",
+        "chuvgu-korpus-m",
+        "sosh-22-cheboksary",
+        "gimnaziya-1-cheboksary",
+        "sosh-35-cheboksary",
+        "karabay-shumerlinskaya-sosh",
+        "motornyy-ceh-chtu",
+      ].map((slug) => ({
+        source: `/projects/${slug}`,
+        destination: "/projects",
+        permanent: true,
+      })),
+    ];
+  },
   async headers() {
     return [
       {

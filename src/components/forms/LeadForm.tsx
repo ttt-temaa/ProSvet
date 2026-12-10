@@ -33,11 +33,13 @@ export function LeadForm({
   compact,
   extra,
   className,
+  submitLabel,
 }: {
   intent?: LeadIntent;
   compact?: boolean;
   extra?: Record<string, string>;
   className?: string;
+  submitLabel?: string;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
@@ -142,19 +144,24 @@ export function LeadForm({
           </label>
         </>
       )}
-      <p className="text-xs text-muted">
-        Нажимая кнопку, вы соглашаетесь с{" "}
-        <a className="underline" href="/privacy">
-          политикой конфиденциальности
-        </a>{" "}
-        и{" "}
-        <a className="underline" href="/consent">
-          обработкой персональных данных
-        </a>
-        .
-      </p>
+      <label className="flex items-start gap-2 text-xs text-muted">
+        <input type="checkbox" name="pd_consent" required className="mt-0.5 h-4 w-4 shrink-0 accent-ink" />
+        <span>
+          Я даю своё согласие на обработку моих персональных данных. Заявку получает ООО «Про Свет». Для статистики
+          визитов используется Яндекс.Метрика (ООО «ЯНДЕКС»). Сайт не запрашивает геолокацию устройства и не собирает
+          историю просмотров других сайтов.{" "}
+          <a className="underline" href="/consent">
+            Текст согласия
+          </a>
+          ,{" "}
+          <a className="underline" href="/privacy">
+            политика конфиденциальности
+          </a>
+          .
+        </span>
+      </label>
       <Button type="submit" className="w-full">
-        {status === "loading" ? "Отправляем…" : titles[intent]}
+        {status === "loading" ? "Отправляем…" : submitLabel ?? titles[intent]}
       </Button>
       {status === "error" && (
         <p className="text-sm text-red-600">Не удалось отправить. Позвоните нам — ответим сразу.</p>
