@@ -122,7 +122,12 @@ export function LeadForm({
               </label>
               <label className="grid gap-1 text-sm">
                 <span>Файл (план, ТЗ, спецификация)</span>
-                <input name="file" type="file" className="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-soft file:px-3 file:py-1.5" />
+                <input
+                  name="file"
+                  type="file"
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.zip,.jpg,.jpeg,.png,.txt,.csv"
+                  className="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-soft file:px-3 file:py-1.5"
+                />
               </label>
             </>
           )}
