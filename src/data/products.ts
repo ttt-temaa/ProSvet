@@ -66,15 +66,148 @@ export function getSeriesProducts(brandSlug: string, series?: string) {
   return products.filter((p) => p.brandSlug === brandSlug && p.series === series);
 }
 
-export function searchProducts(q: string) {
-  const s = q.toLowerCase();
-  return products.filter(
-    (p) =>
-      p.name.toLowerCase().includes(s) ||
-      p.sku.toLowerCase().includes(s) ||
-      p.brand.toLowerCase().includes(s) ||
-      (p.series ?? "").toLowerCase().includes(s),
+function fold(s: string) {
+  return s.toLowerCase().replace(/ё/g, "е");
+}
+
+function distance(a: string, b: string) {
+  if (a === b) return 0;
+  const m = a.length;
+  const n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  const row = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cur = row[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + cost);
+      prev = cur;
+    }
+  }
+  return row[n];
+}
+
+const TYPE_HINTS: { keys: string[]; categories?: ProductCategory[] }[] = [
+  { keys: ["светильн", "светилник", "свитильн", "лампа", "лампы", "освещен", "lighting", "luminaire"] },
+  { keys: ["прожектор", "плазма", "flood"], categories: ["prozhektory"] },
+  { keys: ["даунлайт", "downlight", "встраиваем"], categories: ["ofisnye", "torgovye"] },
+  { keys: ["офис", "панел", "грилья"], categories: ["ofisnye"] },
+  { keys: ["улиц", "дорож", "консоль", "жкх"], categories: ["ulichnye"] },
+  { keys: ["парк", "торшер", "грунт"], categories: ["parkovye"] },
+  { keys: ["торгов", "трек", "акцент", "магазин"], categories: ["torgovye"] },
+  { keys: ["промышл", "склад", "цех"], categories: ["promyshlennye"] },
+  { keys: ["школ", "образован", "доу"], categories: ["obrazovanie"] },
+  { keys: ["медицин", "клиник", "чистых"], categories: ["meditsina"] },
+];
+
+function queryTokens(q: string) {
+  return fold(q)
+    .split(/[^a-z0-9а-я]+/i)
+    .filter((t) => t.length >= 2);
+}
+
+function tokenMatches(hay: string, token: string) {
+  if (hay.includes(token)) return true;
+  if (token.length >= 5) {
+    const stem = token.slice(0, Math.max(4, token.length - 2));
+    if (hay.includes(stem)) return true;
+  }
+  if (token.length >= 6) {
+    const words = hay.split(/[^a-z0-9а-я]+/i);
+    const max = token.length > 8 ? 2 : 1;
+    return words.some((w) => w.length >= 5 && Math.abs(w.length - token.length) <= 2 && distance(w, token) <= max);
+  }
+  return false;
+}
+
+function hintedCategories(tokens: string[]) {
+  const cats = new Set<ProductCategory>();
+  let allFixtures = false;
+  for (const token of tokens) {
+    for (const hint of TYPE_HINTS) {
+      const hit = hint.keys.some(
+        (k) => token.includes(k) || k.includes(token) || (token.length >= 6 && k.length >= 6 && distance(token, k) <= 2),
+      );
+      if (!hit) continue;
+      if (!hint.categories) allFixtures = true;
+      else hint.categories.forEach((c) => cats.add(c));
+    }
+  }
+  return { cats, allFixtures };
+}
+
+function haystack(p: Product) {
+  const cat = categories.find((c) => c.slug === p.category);
+  return fold(
+    [
+      p.name,
+      p.sku,
+      p.brand,
+      p.series ?? "",
+      p.description,
+      p.mounting,
+      p.ip,
+      p.cct,
+      cat?.name ?? "",
+      cat?.short ?? "",
+      ...(p.applications ?? []),
+      ...(p.specs ?? []).flatMap((s) => [s.label, s.value]),
+    ].join(" "),
   );
+}
+
+export function searchProducts(q: string) {
+  const tokens = queryTokens(q);
+  if (!tokens.length) return [];
+  const { cats, allFixtures } = hintedCategories(tokens);
+  const scored = products
+    .map((p) => {
+      const hay = haystack(p);
+      const name = fold(p.name);
+      let score = 0;
+      for (const token of tokens) {
+        if (name.includes(token)) score += 8;
+        else if (fold(p.series ?? "").includes(token)) score += 6;
+        else if (fold(p.sku).includes(token)) score += 6;
+        else if (fold(p.brand).includes(token)) score += 5;
+        else if (tokenMatches(hay, token)) score += 3;
+        else if (allFixtures || (cats.size && cats.has(p.category))) score += 1;
+        else return null;
+      }
+      if (allFixtures || (cats.size && cats.has(p.category))) score += 2;
+      return { p, score };
+    })
+    .filter((x): x is { p: Product; score: number } => Boolean(x))
+    .sort((a, b) => b.score - a.score || a.p.brand.localeCompare(b.p.brand, "ru"));
+  return scored.map((x) => x.p);
+}
+
+export function searchSuggestions(q: string, limit = 12) {
+  const found = searchProducts(q);
+  const mixed: Product[] = [];
+  const buckets = new Map<string, Product[]>();
+  for (const p of found) {
+    const list = buckets.get(p.brandSlug) ?? [];
+    list.push(p);
+    buckets.set(p.brandSlug, list);
+  }
+  let i = 0;
+  while (mixed.length < limit) {
+    let added = false;
+    for (const list of buckets.values()) {
+      if (list[i]) {
+        mixed.push(list[i]);
+        added = true;
+        if (mixed.length >= limit) break;
+      }
+    }
+    if (!added) break;
+    i += 1;
+  }
+  return { items: mixed, total: found.length };
 }
 
 export const PAGE_SIZE = 24;

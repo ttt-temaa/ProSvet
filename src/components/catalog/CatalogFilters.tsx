@@ -4,7 +4,7 @@ import { useState } from "react";
 import { categories } from "@/data/products";
 import { brands } from "@/data/brands";
 
-export function CatalogFilters({ brand }: { brand?: string }) {
+export function CatalogFilters({ brand, q }: { brand?: string; q?: string }) {
   const [open, setOpen] = useState(false);
   const body = (
     <div className="grid gap-5 text-sm">
@@ -19,18 +19,26 @@ export function CatalogFilters({ brand }: { brand?: string }) {
       <fieldset>
         <legend className="mb-2 font-semibold">Производитель</legend>
         <div className="grid gap-1">
-          <a href="/catalog" className={!brand ? "font-semibold text-ink" : "text-muted hover:text-ink"}>
+          <a
+            href={q ? `/catalog?q=${encodeURIComponent(q)}` : "/catalog"}
+            className={!brand ? "font-semibold text-ink" : "text-muted hover:text-ink"}
+          >
             Все заводы
           </a>
-          {brands.map((b) => (
-            <a
-              key={b.slug}
-              href={`/catalog?brand=${b.slug}`}
-              className={brand === b.slug ? "font-semibold text-ink" : "text-muted hover:text-ink"}
-            >
-              {b.name}
-            </a>
-          ))}
+          {brands.map((b) => {
+            const sp = new URLSearchParams();
+            sp.set("brand", b.slug);
+            if (q) sp.set("q", q);
+            return (
+              <a
+                key={b.slug}
+                href={`/catalog?${sp.toString()}`}
+                className={brand === b.slug ? "font-semibold text-ink" : "text-muted hover:text-ink"}
+              >
+                {b.name}
+              </a>
+            );
+          })}
         </div>
       </fieldset>
       <p className="text-xs text-muted">

@@ -97,6 +97,7 @@ export function Header() {
             </button>
           </div>
           <nav className="flex-1 overflow-y-auto px-4">
+            <SearchBox className="mb-4 !block w-full" onNavigate={() => setMenu(false)} />
             <div className="grid gap-1 rounded-3xl bg-soft p-2">
               {nav.map((item) => (
                 <Link

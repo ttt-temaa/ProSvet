@@ -1,4 +1,4 @@
-import { categories, catalogSyncedAt, getProductsByBrand, paginate, products } from "@/data/products";
+import { categories, catalogSyncedAt, getProductsByBrand, paginate, products, searchProducts } from "@/data/products";
 import { getBrand } from "@/data/brands";
 import { ProductCard } from "@/components/cards/ProductCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -24,16 +24,9 @@ export default async function CatalogPage({
 }) {
   const { brand, page, q } = await searchParams;
   const activeBrand = brand ? getBrand(brand) : undefined;
-  let list = activeBrand ? getProductsByBrand(activeBrand.slug) : products;
-  if (q?.trim()) {
-    const s = q.trim().toLowerCase();
-    list = list.filter(
-      (p) =>
-        p.name.toLowerCase().includes(s) ||
-        p.sku.toLowerCase().includes(s) ||
-        p.series?.toLowerCase().includes(s),
-    );
-  }
+  const query = q?.trim() ?? "";
+  let list = query ? searchProducts(query) : products;
+  if (activeBrand) list = list.filter((p) => p.brandSlug === activeBrand.slug);
   const paged = paginate(list, Number(page) || 1);
   const qs = (n: number) => {
     const sp = new URLSearchParams();
@@ -58,17 +51,34 @@ export default async function CatalogPage({
             Позиций в каталоге: {products.length}. Обновление с сайтов заводов: {catalogSyncedAt.replace("T", " ").replace("Z", " UTC")}.
           </p>
         )}
+        {query ? (
+          <p className="mt-4 text-sm">
+            По запросу «{query}»: <span className="font-semibold">{list.length}</span> позиций со всех заводов{" "}
+            <a href="/catalog" className="underline">
+              сбросить
+            </a>
+          </p>
+        ) : null}
         {activeBrand && (
           <p className="mt-4 text-sm">
             Производитель: <span className="font-semibold">{activeBrand.name}</span>{" "}
-            <a href="/catalog" className="underline">
+            <a href={query ? `/catalog?q=${encodeURIComponent(query)}` : "/catalog"} className="underline">
               сбросить
             </a>
           </p>
         )}
         <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
-          <CatalogFilters brand={brand} />
+          <CatalogFilters brand={brand} q={query || undefined} />
           <div>
+            <form action="/catalog" className="mb-6">
+              {brand ? <input type="hidden" name="brand" value={brand} /> : null}
+              <input
+                name="q"
+                defaultValue={query}
+                placeholder="Поиск товара: светильник, прожектор, офис, артикул…"
+                className="w-full rounded-full border border-line bg-white px-5 py-3 text-sm outline-none focus:border-ink"
+              />
+            </form>
             <div className="mb-6 flex flex-wrap gap-2">
               {categories.map((c) => (
                 <a key={c.slug} href={`/catalog/${c.slug}`} className="rounded-full bg-soft px-4 py-2 text-sm">
