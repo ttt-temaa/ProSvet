@@ -3,13 +3,14 @@ import { getService, services } from "@/data/services";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { Container, Section } from "@/components/ui/Container";
-import { PaybackCalculator } from "@/components/calc/PaybackCalculator";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { pageMeta, jsonLdService } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 
+const dedicatedSlugs = new Set(["montazh", "modernizatsiya"]);
+
 export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+  return services.filter((s) => !dedicatedSlugs.has(s.slug)).map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,7 +29,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const s = getService(slug);
   if (!s) notFound();
-  const isModern = slug === "modernizatsiya";
   const isDesign = slug === "proektirovanie";
 
   return (
@@ -41,11 +41,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <p className="mt-5 max-w-3xl text-lg text-muted">{s.hero}</p>
           {s.lead ? <p className="mt-3 max-w-2xl text-muted">{s.lead}</p> : null}
           <div className="mt-6 flex flex-wrap gap-3">
-            {isModern ? (
-              <Button href="#calc">{s.cta}</Button>
-            ) : (
-              <Button href="#form">{s.cta}</Button>
-            )}
+            <Button href="#form">{s.cta}</Button>
             <Button href="/catalog" variant="line">
               Смотреть оборудование
             </Button>
@@ -83,14 +79,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               </div>
               <div id="form" className="rounded-3xl bg-soft p-6">
                 <LeadForm intent="calc" extra={{ service: s.slug }} />
-              </div>
-            </div>
-          )}
-          {isModern && (
-            <div id="calc" className="mt-12">
-              <h2 className="text-3xl font-semibold tracking-[-0.03em]">Рассчитать окупаемость</h2>
-              <div className="mt-6">
-                <PaybackCalculator />
               </div>
             </div>
           )}
