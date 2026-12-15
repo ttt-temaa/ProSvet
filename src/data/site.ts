@@ -65,12 +65,13 @@ export const footerNav = {
     { href: "/solutions/parkovoe", label: "Парк" },
   ],
   services: [
+    { href: "/services/besplatnyy-audit", label: "Бесплатный аудит освещения" },
     { href: "/services/proektirovanie", label: "Проектирование" },
     { href: "/services/podbor", label: "Подбор оборудования" },
     { href: "/services/postavka", label: "Поставка" },
-    { href: "/services/montazh", label: "Монтаж" },
-    { href: "/services/modernizatsiya", label: "Модернизация" },
-    { href: "/services/konsultaciya", label: "Консультация" },
+    { href: "/services/montazh", label: "Монтаж систем освещения" },
+    { href: "/services/modernizatsiya", label: "Модернизация освещения" },
+    { href: "/services/inzhenernaya-podderzhka", label: "Комплексная инженерная поддержка" },
   ],
 } as const;
 
@@ -92,5 +93,6 @@ export const taskTypes = [
   "Монтаж",
   "Модернизация",
   "Комплекс под ключ",
-  "Консультация",
+  "Бесплатный аудит",
+  "Инженерная поддержка",
 ] as const;

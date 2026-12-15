@@ -3,6 +3,7 @@ import { Hero } from "@/components/home/Hero";
 import { HomeProjects } from "@/components/home/HomeProjects";
 import { PaybackCalculator } from "@/components/calc/PaybackCalculator";
 import { HomeFaq } from "@/components/seo/HomeFaq";
+import { ServiceListing } from "@/components/services/ServiceListing";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { Button } from "@/components/ui/Button";
 import { Container, H2, Section } from "@/components/ui/Container";
@@ -24,15 +25,6 @@ export const metadata = pageMeta({
     "освещение школ и больниц",
   ],
 });
-
-const cycle = [
-  { title: "Проектирование", text: "Светотехнические расчёты и разработка решений под объект.", href: "/services/proektirovanie" },
-  { title: "Подбор оборудования", text: "Подбираем оборудование под технические требования и любой бюджет.", href: "/services/podbor" },
-  { title: "Поставка", text: "Комплектуем и поставляем светотехническое оборудование с учетом способа монтажа", href: "/services/postavka" },
-  { title: "Монтаж", text: "Выполняем электромонтажные работы.", href: "/services/montazh" },
-  { title: "Модернизация", text: "Помогаем заменить устаревшее освещение на современное LED.", href: "/services/modernizatsiya" },
-  { title: "Консультация", text: "Техническая консультация на всех этапах реализации проекта.", href: "/services/konsultaciya" },
-];
 
 const why = [
   { t: "Мультибрендовый подбор", d: "Оборудование под задачу объекта, а не под один завод." },
@@ -69,22 +61,11 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      <Section className="bg-ink text-white">
+      <Section>
         <Container>
-          <H2 className="text-white">Закрываем весь цикл работ с освещением</H2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {cycle.map((c, i) => (
-              <Link
-                key={c.title}
-                href={c.href}
-                className="group rounded-3xl border border-white/15 p-6 hover:border-accent"
-              >
-                <p className="text-xs text-white/50">0{i + 1}</p>
-                <h3 className="mt-3 text-xl font-semibold tracking-[-0.03em]">{c.title}</h3>
-                <p className="mt-2 text-sm text-white/70">{c.text}</p>
-                <span className="mt-4 inline-block text-sm font-semibold text-accent">Подробнее →</span>
-              </Link>
-            ))}
+          <H2>Закрываем весь цикл работ с освещением</H2>
+          <div className="mt-8">
+            <ServiceListing />
           </div>
         </Container>
       </Section>

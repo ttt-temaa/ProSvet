@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
         destination: "/projects/proekcionnyy-perekhod-kugesi",
         permanent: true,
       },
+      {
+        source: "/services/konsultaciya",
+        destination: "/services/inzhenernaya-podderzhka",
+        permanent: true,
+      },
       ...[
         "sobornaya-ploshchad",
         "chuvgu-korpus-m",

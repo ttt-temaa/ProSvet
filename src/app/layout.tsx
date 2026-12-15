@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileBar } from "@/components/layout/MobileBar";
@@ -9,15 +8,23 @@ import { TrackAttribution } from "@/components/analytics/TrackAttribution";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { site } from "@/data/site";
 import { jsonLdOrg, jsonLdWebsite } from "@/lib/seo";
+import "@fontsource/montserrat/cyrillic-400.css";
+import "@fontsource/montserrat/cyrillic-500.css";
+import "@fontsource/montserrat/cyrillic-600.css";
+import "@fontsource/montserrat/cyrillic-700.css";
+import "@fontsource/montserrat/cyrillic-ext-400.css";
+import "@fontsource/montserrat/cyrillic-ext-500.css";
+import "@fontsource/montserrat/cyrillic-ext-600.css";
+import "@fontsource/montserrat/cyrillic-ext-700.css";
+import "@fontsource/montserrat/latin-400.css";
+import "@fontsource/montserrat/latin-500.css";
+import "@fontsource/montserrat/latin-600.css";
+import "@fontsource/montserrat/latin-700.css";
+import "@fontsource/montserrat/latin-ext-400.css";
+import "@fontsource/montserrat/latin-ext-500.css";
+import "@fontsource/montserrat/latin-ext-600.css";
+import "@fontsource/montserrat/latin-ext-700.css";
 import "./globals.css";
-
-const montserrat = Montserrat({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-montserrat",
-  display: "swap",
-  preload: true,
-});
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -64,8 +71,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={montserrat.className}>
-      <body className={`${montserrat.variable} ${montserrat.className} font-sans antialiased`}>
+    <html lang="ru">
+      <body className="font-sans antialiased">
         <JsonLd data={{ "@context": "https://schema.org", "@graph": [jsonLdOrg, jsonLdWebsite] }} />
         <YandexMetrika />
         <TrackAttribution />

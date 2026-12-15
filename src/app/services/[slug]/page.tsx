@@ -7,7 +7,12 @@ import { LeadForm } from "@/components/forms/LeadForm";
 import { pageMeta, jsonLdService } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 
-const dedicatedSlugs = new Set(["montazh", "modernizatsiya"]);
+const dedicatedSlugs = new Set([
+  "montazh",
+  "modernizatsiya",
+  "besplatnyy-audit",
+  "inzhenernaya-podderzhka",
+]);
 
 export function generateStaticParams() {
   return services.filter((s) => !dedicatedSlugs.has(s.slug)).map((s) => ({ slug: s.slug }));

@@ -10,6 +10,7 @@
     "catalog:sync": "python3 scripts/catalog/sync.py"
   },
   "dependencies": {
+    "@fontsource/montserrat": "^5.3.1",
     "next": "^15.5.2",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

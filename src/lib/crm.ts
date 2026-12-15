@@ -14,11 +14,17 @@ const intentTitles: Record<string, string> = {
   quiz: "Квиз / подбор",
   partner: "Проектировщик",
   docs: "Документация",
-  consult: "Консультация",
+  consult: "Инженерная поддержка",
   reselect: "Переподбор аналогов",
 };
 
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
+
+function asBlobPart(bytes: Uint8Array): BlobPart {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy;
+}
 
 function leadTitle(data: LeadPayload) {
   const intent = intentTitles[data.intent] ?? "Заявка с сайта";
@@ -127,7 +133,7 @@ async function amoUploadFile(sub: string, token: string, file: LeadFile) {
           ...amoHeaders(token),
           "Content-Type": "application/octet-stream",
         },
-        body: chunk,
+        body: asBlobPart(chunk),
       },
       45000,
     );
@@ -270,7 +276,7 @@ async function sendWebhook(data: LeadPayload, file?: LeadFile) {
   form.set("note", leadNote(data, file));
   for (const [k, v] of Object.entries(data)) form.set(k, v);
   form.set("file_name", file.name);
-  form.set("file", new Blob([file.bytes], { type: file.type || "application/octet-stream" }), file.name);
+  form.set("file", new Blob([asBlobPart(file.bytes)], { type: file.type || "application/octet-stream" }), file.name);
   return fetchText(url, { method: "POST", body: form }, 30000);
 }
 
