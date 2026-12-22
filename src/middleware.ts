@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const securityHeaders: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -15,11 +17,11 @@ const securityHeaders: Record<string, string> = {
     "form-action 'self'",
     "frame-ancestors 'none'",
     "object-src 'none'",
-    "script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.com",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://mc.yandex.ru https://mc.yandex.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.md wss://mc.yandex.ru",
+    `connect-src 'self'${isDev ? " ws: wss:" : ""} https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.md wss://mc.yandex.ru`,
     "media-src 'self'",
     "upgrade-insecure-requests",
   ].join("; "),

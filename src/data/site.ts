@@ -43,6 +43,7 @@ export const nav = [
   { href: "/solutions", label: "Решения" },
   { href: "/projects", label: "Проекты" },
   { href: "/services", label: "Услуги" },
+  { href: "/partners", label: "Для проектировщиков" },
   { href: "/about", label: "О компании" },
   { href: "/contacts", label: "Контакты" },
 ] as const;
@@ -51,7 +52,7 @@ export const footerNav = {
   company: [
     { href: "/about", label: "О компании" },
     { href: "/projects", label: "Проекты" },
-    { href: "/partners", label: "Проектировщикам" },
+    { href: "/partners", label: "Для проектировщиков" },
     { href: "/contacts", label: "Контакты" },
   ],
   solutions: [

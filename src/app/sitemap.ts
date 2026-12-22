@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/calculator/payback", 0.6),
     page("/calculator/lighting", 0.5),
     page("/calculator/turnkey", 0.7),
-    page("/partners", 0.6),
+    page("/partners", 0.8),
     page("/privacy", 0.2, "yearly"),
     page("/consent", 0.2, "yearly"),
     ...categories.map((c) => page(`/catalog/${c.slug}`, 0.8)),

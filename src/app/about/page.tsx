@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/Button";
 import { Container, H2, Section } from "@/components/ui/Container";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { pageMeta } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 
 export const metadata = pageMeta({
   title: "О компании — подбор и поставка светильников под объект",
@@ -52,10 +51,7 @@ export default function AboutPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={c.name}
-                className={cn(
-                  "flex h-28 items-center justify-center rounded-3xl border border-line px-4 py-3 transition hover:border-ink",
-                  "onDark" in c && c.onDark ? "bg-ink" : "bg-white",
-                )}
+                className="flex h-28 items-center justify-center rounded-3xl border border-line bg-white px-4 py-3 transition hover:border-ink"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.logo} alt={c.name} className="max-h-16 max-w-full object-contain" />

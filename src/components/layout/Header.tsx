@@ -46,13 +46,13 @@ export function Header() {
       >
         <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 md:px-8">
           <Logo compact={compact} />
-          <nav className="hidden items-center gap-5 lg:flex xl:gap-6">
+          <nav className="hidden items-center gap-4 xl:flex xl:gap-5">
             {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "text-sm font-medium text-muted transition hover:text-ink",
+                  "whitespace-nowrap text-sm font-medium text-muted transition hover:text-ink",
                   pathname.startsWith(item.href) && "text-ink",
                 )}
               >
@@ -60,14 +60,16 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <div className="ml-auto hidden items-center gap-3 md:flex">
+          <div className="ml-auto hidden items-center gap-3 xl:flex">
             <SearchBox />
-            <a href={site.phoneHref} className="hidden text-sm font-semibold xl:inline">
+            <a href={site.phoneHref} className="hidden whitespace-nowrap text-sm font-semibold 2xl:inline">
               {site.phone}
             </a>
-            <Button onClick={() => open("kp")}>Получить КП</Button>
+            <Button className="whitespace-nowrap" onClick={() => open("kp")}>
+              Получить КП
+            </Button>
           </div>
-          <div className="ml-auto flex items-center gap-2 md:hidden">
+          <div className="ml-auto flex items-center gap-2 xl:hidden">
             <a href={site.phoneHref} className="grid h-10 w-10 place-items-center rounded-full bg-soft" aria-label="Позвонить">
               ☎
             </a>
@@ -84,7 +86,7 @@ export function Header() {
 
       {menu && (
         <div
-          className="fixed inset-0 z-[70] flex flex-col bg-white md:hidden"
+          className="fixed inset-0 z-[70] flex flex-col bg-white xl:hidden"
           style={{ backgroundColor: "#ffffff" }}
           role="dialog"
           aria-modal="true"

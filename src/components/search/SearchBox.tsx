@@ -43,7 +43,7 @@ export function SearchBox({ className, onNavigate }: { className?: string; onNav
   }
 
   return (
-    <div className={cn("relative hidden w-56 lg:block xl:w-72", className)}>
+    <div className={cn("relative hidden w-40 xl:block xl:w-48", className)}>
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
