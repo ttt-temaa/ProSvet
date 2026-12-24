@@ -1,5 +1,5 @@
 import { categories, catalogSyncedAt, getProductsByBrand, paginate, products, searchProducts } from "@/data/products";
-import { getBrand } from "@/data/brands";
+import { brands, getBrand } from "@/data/brands";
 import { ProductCard } from "@/components/cards/ProductCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
@@ -13,7 +13,7 @@ export const revalidate = 86400;
 export const metadata = pageMeta({
   title: "Каталог LED-светильников — подбор под объект и запрос КП",
   description:
-    "Каталоги Проспект, Varton и PromLED. Подбор под ТЗ и бюджет, поставка и монтаж под ключ. Чебоксары, поставка по РФ.",
+    `Каталоги ${brands.map((b) => b.name).join(", ")}. Подбор под ТЗ и бюджет, поставка и монтаж под ключ. Чебоксары, поставка по РФ.`,
   path: "/catalog",
 });
 
@@ -102,7 +102,7 @@ export default async function CatalogPage({
               <div className="rounded-3xl bg-soft p-8">
                 <p className="font-semibold">Позиции загружаются или отсутствуют в этой выборке</p>
                 <p className="mt-2 text-sm text-muted">
-                  Оставьте задачу — подберём оборудование из линеек Проспект, Varton и PromLED.
+                  Оставьте задачу — подберём оборудование из линеек {brands.map((b) => b.name).join(", ")}.
                 </p>
                 <Button href="/quiz" className="mt-4">
                   Получить подбор

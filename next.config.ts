@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "promled.com" },
       { protocol: "https", hostname: "cdn.promled.com" },
       { protocol: "https", hostname: "api.promled.com" },
+      { protocol: "https", hostname: "faros.ru" },
+      { protocol: "https", hostname: "niteos.ru" },
+      { protocol: "https", hostname: "xn--c1anqabcet.xn--p1ai" },
     ],
   },
   async redirects() {

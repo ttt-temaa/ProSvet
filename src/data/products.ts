@@ -48,9 +48,18 @@ export function getCategory(slug: string) {
   return categories.find((c) => c.slug === slug);
 }
 
+function decodeSlug(slug: string) {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 export function getProduct(slug: string, category?: string) {
-  if (category) return products.find((p) => p.category === category && p.slug === slug);
-  return products.find((p) => p.slug === slug);
+  const key = decodeSlug(slug);
+  if (category) return products.find((p) => p.category === category && p.slug === key);
+  return products.find((p) => p.slug === key);
 }
 
 export function getProductsByCategory(category: ProductCategory) {

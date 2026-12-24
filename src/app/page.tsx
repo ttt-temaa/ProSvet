@@ -81,7 +81,7 @@ export default function HomePage() {
             Подобрать оборудование
           </Button>
           <p className="mt-10 text-sm text-muted">Заводы-партнёры, чьи каталоги поставляем и монтируем</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {brands.map((b) => (
               <Link
                 key={b.slug}

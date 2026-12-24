@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Синхронизация каталогов партнёров: EFIR, Проспект, Varton, PromLED API."""
+"""Синхронизация каталогов партнёров: EFIR, Проспект, Varton, PromLED API, FAROS, РСК Групп, Нитеос."""
 
 from __future__ import annotations
 
@@ -30,9 +30,48 @@ def fetch(url: str, timeout: int = 40) -> str:
         return r.read().decode("utf-8", "ignore")
 
 
+_TRANSLIT = str.maketrans(
+    {
+        "а": "a",
+        "б": "b",
+        "в": "v",
+        "г": "g",
+        "д": "d",
+        "е": "e",
+        "ё": "e",
+        "ж": "zh",
+        "з": "z",
+        "и": "i",
+        "й": "y",
+        "к": "k",
+        "л": "l",
+        "м": "m",
+        "н": "n",
+        "о": "o",
+        "п": "p",
+        "р": "r",
+        "с": "s",
+        "т": "t",
+        "у": "u",
+        "ф": "f",
+        "х": "h",
+        "ц": "ts",
+        "ч": "ch",
+        "ш": "sh",
+        "щ": "sch",
+        "ъ": "",
+        "ы": "y",
+        "ь": "",
+        "э": "e",
+        "ю": "yu",
+        "я": "ya",
+    }
+)
+
+
 def slugify(s: str) -> str:
-    s = s.lower().strip()
-    s = re.sub(r"[^a-z0-9а-яё_-]+", "-", s, flags=re.I)
+    s = s.lower().strip().translate(_TRANSLIT)
+    s = re.sub(r"[^a-z0-9_-]+", "-", s, flags=re.I)
     s = re.sub(r"-{2,}", "-", s).strip("-")
     return s[:80] or "item"
 
@@ -55,60 +94,77 @@ def first_num(text: str, pattern: str) -> float:
 def map_category(parts: str) -> str:
     s = parts.lower()
     rules = [
-        ("промышлен", "promyshlennye"),
-        ("складск", "promyshlennye"),
-        ("производ", "promyshlennye"),
-        ("взрывозащ", "promyshlennye"),
-        ("дорог", "ulichnye"),
-        ("улиц", "ulichnye"),
-        ("консольн", "ulichnye"),
-        ("жкх", "ulichnye"),
-        ("парк", "parkovye"),
-        ("landshaft", "parkovye"),
-        ("прожектор", "prozhektory"),
-        ("плазма", "prozhektory"),
-        ("для спорта", "prozhektory"),
-        ("спортивн", "prozhektory"),
-        ("projector", "prozhektory"),
-        ("prozhektor", "prozhektory"),
-        ("sport", "prozhektory"),
-        ("трек", "torgovye"),
-        ("торгов", "torgovye"),
-        ("акцент", "torgovye"),
-        ("torgov", "torgovye"),
-        ("kommerch", "torgovye"),
-        ("magazin", "torgovye"),
-        ("aktsent", "torgovye"),
-        ("офис", "ofisnye"),
-        ("грилья", "ofisnye"),
-        ("ofis", "ofisnye"),
-        ("admin", "ofisnye"),
         ("образоват", "obrazovanie"),
         ("obrazov", "obrazovanie"),
         ("shkol", "obrazovanie"),
         ("школ", "obrazovanie"),
         ("detsk", "obrazovanie"),
         ("медицин", "meditsina"),
+        ("meditsin", "meditsina"),
+        ("medical", "meditsina"),
         ("klinik", "meditsina"),
-        ("promyshlen", "promyshlennye"),
-        ("sklad", "promyshlennye"),
-        ("наружн", "ulichnye"),
-        ("архитектур", "ulichnye"),
-        ("ulich", "ulichnye"),
-        ("dorozh", "ulichnye"),
-        ("avtodor", "ulichnye"),
-        ("arkhitekt", "ulichnye"),
-        ("lineyn", "ofisnye"),
+        ("офис", "ofisnye"),
+        ("ofis", "ofisnye"),
+        ("грилья", "ofisnye"),
+        ("admin", "ofisnye"),
         ("daunlayt", "ofisnye"),
+        ("downlight", "ofisnye"),
         ("interer", "ofisnye"),
-        ("fito", "promyshlennye"),
-        ("zhkkh", "ulichnye"),
-        ("opory", "ulichnye"),
+        ("interior", "ofisnye"),
         ("avariyn", "ofisnye"),
-        ("neon", "torgovye"),
         ("smart", "ofisnye"),
         ("lyumin", "ofisnye"),
         ("в помещении", "ofisnye"),
+        ("трек", "torgovye"),
+        ("trekov", "torgovye"),
+        ("торгов", "torgovye"),
+        ("torgov", "torgovye"),
+        ("акцент", "torgovye"),
+        ("aktsent", "torgovye"),
+        ("magazin", "torgovye"),
+        ("neon", "torgovye"),
+        ("прожектор", "prozhektory"),
+        ("prozhektor", "prozhektory"),
+        ("projector", "prozhektory"),
+        ("floodlight", "prozhektory"),
+        ("плазма", "prozhektory"),
+        ("для спорта", "prozhektory"),
+        ("спортивн", "prozhektory"),
+        ("sport", "prozhektory"),
+        ("arena", "prozhektory"),
+        ("парк", "parkovye"),
+        ("parkov", "parkovye"),
+        ("torsher", "parkovye"),
+        ("торшер", "parkovye"),
+        ("landshaft", "parkovye"),
+        ("ландшафт", "parkovye"),
+        ("lighting-install", "parkovye"),
+        ("промышлен", "promyshlennye"),
+        ("promyshlen", "promyshlennye"),
+        ("складск", "promyshlennye"),
+        ("sklad", "promyshlennye"),
+        ("производ", "promyshlennye"),
+        ("взрывозащ", "promyshlennye"),
+        ("fito", "promyshlennye"),
+        ("дорог", "ulichnye"),
+        ("dorozh", "ulichnye"),
+        ("avtodor", "ulichnye"),
+        ("улиц", "ulichnye"),
+        ("ulich", "ulichnye"),
+        ("консольн", "ulichnye"),
+        ("konsol", "ulichnye"),
+        ("жкх", "ulichnye"),
+        ("zhkkh", "ulichnye"),
+        ("наружн", "ulichnye"),
+        ("naruzh", "ulichnye"),
+        ("архитектур", "ulichnye"),
+        ("arkhitekt", "ulichnye"),
+        ("architectural", "ulichnye"),
+        ("outdoor", "ulichnye"),
+        ("opory", "ulichnye"),
+        ("lineyn", "ofisnye"),
+        ("kommerch", "torgovye"),
+        ("vnutren", "ofisnye"),
     ]
     for needle, cat in rules:
         if needle in s:
@@ -175,7 +231,24 @@ def is_catalog_photo(url: str) -> bool:
     low = url.lower()
     if not url.startswith("http"):
         return False
-    if any(x in low for x in ("logo", "icon", "sprite", "1x1", "pixel", "banner", "favicon", "70_70", "/local/templates/")):
+    if any(
+        x in low
+        for x in (
+            "logo",
+            "icon",
+            "sprite",
+            "1x1",
+            "pixel",
+            "banner",
+            "favicon",
+            "70_70",
+            "60_60",
+            "90_60",
+            "/local/templates/",
+            "/resize_cache/",
+            "/callcorp",
+        )
+    ):
         return False
     return True
 
@@ -253,7 +326,7 @@ def product_from_fields(
     if not desc or "Ижевск" in desc or desc.upper() == name.upper() or len(desc) < 20:
         m = re.search(r'<meta[^>]+name="description"[^>]+content="([^"]+)"', html, re.I)
         meta = unescape(m.group(1)) if m else ""
-        if meta and "Ижевск" not in meta:
+        if meta and "Ижевск" not in meta and "ies файлы" not in meta.lower() and "протоколы измерений" not in meta.lower():
             desc = meta[:500]
         else:
             desc = f"{name}. Поставка и монтаж под ключ через ООО «Про Свет»."
@@ -276,7 +349,7 @@ def product_from_fields(
     def spec_val(*needles: str) -> str:
         for s in specs:
             lab = s["label"].lower()
-            if "коэффициент мощности" in lab or "пульсац" in lab:
+            if "коэффициент мощности" in lab or "пульсац" in lab or "температурный режим" in lab:
                 continue
             if any(n in lab for n in needles):
                 return s["value"]
@@ -286,7 +359,7 @@ def product_from_fields(
     flux = int(first_num(spec_val("световой поток") or "", r"(\d[\d\s]{0,8})") or 0)
     ip_raw = spec_val("ip", "степень защиты") or blob
     ip_m = re.search(r"(\d{2})", ip_raw) if spec_val("ip", "степень защиты") else re.search(r"\bIP\s*(\d{2})\b", blob, re.I)
-    cct_raw = spec_val("температур", "cct") or blob
+    cct_raw = spec_val("цветов", "кцт", "cct", "температур") or blob
     cct_m = re.search(r"(2[7-9]00|3[0-9]00|4[0-9]00|5[0-7]00|6500)", cct_raw)
     cri_hit = spec_val("cri", "индекс цвето")
     cri_raw = cri_hit or blob
@@ -620,6 +693,300 @@ def sync_varton(limit: int | None = None) -> list[dict[str, Any]]:
     return products
 
 
+def sitemap_locs(url: str) -> list[str]:
+    xml = fetch(url)
+    locs = [x.strip() for x in re.findall(r"<loc>(.*?)</loc>", xml) if x.strip()]
+    if "<sitemapindex" in xml:
+        out: list[str] = []
+        for loc in locs:
+            try:
+                out.extend(sitemap_locs(loc))
+            except Exception as e:
+                print("  skip sitemap", loc, e, flush=True)
+        return out
+    return locs
+
+
+def unique_specs(pairs: list[tuple[str, str]]) -> list[dict[str, str]]:
+    specs: list[dict[str, str]] = []
+    seen: set[str] = set()
+    skip = ("цена", "стоимость", "самовывоз", "доставка", "оплата", "наличие")
+    for label, value in pairs:
+        label = strip_tags(label)
+        value = strip_tags(value)
+        if not label or not value or len(label) > 80:
+            continue
+        key = label.lower()
+        if key in seen or any(x in key for x in skip) or "#prop_" in key or "#prop_" in value.lower():
+            continue
+        seen.add(key)
+        specs.append({"label": label[:120], "value": value[:240]})
+        if len(specs) >= 30:
+            break
+    return specs
+
+
+def brand_images(html: str, base: str, extra: list[str] | None = None, gallery_html: str | None = None) -> list[str]:
+    out: list[str] = []
+    for src in extra or []:
+        u = abs_url(base, src)
+        if u not in out and is_catalog_photo(u):
+            out.append(u)
+    og = re.search(r'property=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']', html, re.I)
+    if not og:
+        og = re.search(r'content=["\']([^"\']+)["\'][^>]*property=["\']og:image["\']', html, re.I)
+    if og:
+        u = abs_url(base, og.group(1))
+        if u not in out and is_catalog_photo(u):
+            out.append(u)
+    source = gallery_html if gallery_html is not None else html
+    for src in re.findall(r'(?:src|data-src|href)="([^"]+\.(?:jpe?g|png|webp)[^"]*)"', source, re.I):
+        if "#" in src:
+            continue
+        u = abs_url(base, src)
+        if "/upload/" not in u.lower():
+            continue
+        if u not in out and is_catalog_photo(u):
+            out.append(u)
+        if len(out) >= 8:
+            break
+    return out[:8]
+
+
+def faros_gallery(html: str) -> str:
+    hrefs = re.findall(r'href="([^"]+)"[^>]*data-fancybox-group="gallery"', html, re.I)
+    hrefs += re.findall(r'data-fancybox-group="gallery"[^>]*href="([^"]+)"', html, re.I)
+    return " ".join(f'href="{h}"' for h in hrefs)
+
+
+def niteos_gallery(html: str) -> str:
+    m = re.search(r'catalog-detail__gallery[\s\S]{0,30000}?props_block', html, re.I)
+    return m.group(0) if m else html
+
+
+def apply_media(product: dict[str, Any], images: list[str], desc: str = "", specs: list[dict[str, str]] | None = None) -> dict[str, Any]:
+    if images:
+        product["image"] = images[0]
+        product["images"] = images
+    if desc:
+        product["description"] = desc[:500]
+    if specs:
+        product["specs"] = specs[:30]
+    return product
+
+
+# ── FAROS ───────────────────────────────────────────────────────────────────
+
+FAROS = "https://faros.ru"
+FAROS_SKIP = {"aksessuary", "awada"}
+
+
+def faros_specs(html: str) -> list[dict[str, str]]:
+    names = re.findall(r'class="char_name"[^>]*>\s*<span>(.*?)</span>', html, re.I | re.S)
+    values = re.findall(r'class="char_value"[^>]*>\s*<span[^>]*>(.*?)</span>', html, re.I | re.S)
+    return unique_specs(list(zip(names, values)))
+
+
+def sync_faros(limit: int | None = None) -> list[dict[str, Any]]:
+    urls = []
+    for u in sitemap_locs(FAROS + "/sitemap-iblock-77.xml"):
+        parts = [p for p in urlparse(u).path.split("/") if p]
+        if len(parts) == 5 and parts[0] == "product" and parts[1] not in FAROS_SKIP:
+            urls.append(u)
+    urls = sorted(set(urls))
+    if limit:
+        urls = urls[:limit]
+    print(f"FAROS SKU urls: {len(urls)}", flush=True)
+
+    def one(u: str) -> dict[str, Any] | None:
+        try:
+            html = fetch(u)
+        except Exception as e:
+            print("  skip", u, e, flush=True)
+            return None
+        parts = [p for p in urlparse(u).path.split("/") if p]
+        specs = faros_specs(html)
+        p = product_from_fields(
+            name=parts[-1].replace("-", " ").upper(),
+            sku=parts[-1],
+            brand="FAROS",
+            brand_slug="faros",
+            category=map_category("/".join(parts)),
+            series=parts[3] if len(parts) > 3 else "",
+            url=u,
+            html=html,
+            extra_specs=specs,
+        )
+        return apply_media(p, brand_images(html, FAROS, gallery_html=faros_gallery(html)), specs=specs)
+
+    products: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(one, u) for u in urls]
+        for i, f in enumerate(as_completed(futs), 1):
+            p = f.result()
+            if p:
+                products.append(p)
+            if i % 50 == 0:
+                print(f"  FAROS {i}/{len(urls)}", flush=True)
+    return products
+
+
+# ── Нитеос ──────────────────────────────────────────────────────────────────
+
+NITEOS = "https://niteos.ru"
+
+
+def niteos_specs(html: str) -> list[dict[str, str]]:
+    pairs: list[tuple[str, str]] = []
+    for name, value in re.findall(
+        r'itemprop="additionalProperty"[\s\S]*?itemprop="name"[^>]*>([\s\S]*?)</[^>]+>[\s\S]*?itemprop="value"[^>]*>([\s\S]*?)</',
+        html,
+        re.I,
+    ):
+        pairs.append((name, value))
+    for name, value in re.findall(
+        r'class="properties__title[^"]*"[^>]*>([\s\S]*?)</[\s\S]*?class="properties__value[^"]*"[^>]*>([\s\S]*?)</',
+        html,
+        re.I,
+    ):
+        pairs.append((name, value))
+    return unique_specs(pairs)
+
+
+def niteos_sku(html: str, fallback: str) -> str:
+    m = re.search(r'class="article"[^>]*>(.*?)</', html, re.I | re.S)
+    if m:
+        sku = re.sub(r"^арт\.?\s*", "", strip_tags(m.group(1)), flags=re.I).strip()
+        if sku:
+            return sku[:80]
+    return fallback
+
+
+def sync_niteos(limit: int | None = None) -> list[dict[str, Any]]:
+    urls = []
+    for u in sitemap_locs(NITEOS + "/sitemap-iblock-43.xml"):
+        parts = [p for p in urlparse(u).path.split("/") if p]
+        if len(parts) == 5 and parts[0] == "product":
+            urls.append(u)
+    urls = sorted(set(urls))
+    if limit:
+        urls = urls[:limit]
+    print(f"Niteos SKU urls: {len(urls)}", flush=True)
+
+    def one(u: str) -> dict[str, Any] | None:
+        try:
+            html = fetch(u)
+        except Exception as e:
+            print("  skip", u, e, flush=True)
+            return None
+        parts = [p for p in urlparse(u).path.split("/") if p]
+        specs = niteos_specs(html)
+        sku = niteos_sku(html, parts[-1])
+        p = product_from_fields(
+            name=sku,
+            sku=sku,
+            brand="Нитеос",
+            brand_slug="niteos",
+            category=map_category("/".join(parts)),
+            series=parts[3] if len(parts) > 3 else "",
+            url=u,
+            html=html,
+            extra_specs=specs,
+        )
+        return apply_media(p, brand_images(html, NITEOS, gallery_html=niteos_gallery(html)), specs=specs)
+
+    products: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(one, u) for u in urls]
+        for i, f in enumerate(as_completed(futs), 1):
+            p = f.result()
+            if p:
+                products.append(p)
+            if i % 40 == 0:
+                print(f"  Niteos {i}/{len(urls)}", flush=True)
+    return products
+
+
+# ── РСК Групп ───────────────────────────────────────────────────────────────
+
+RSK = "https://xn--c1anqabcet.xn--p1ai"
+RSK_SKIP = {"metal-constructions", "all"}
+
+
+def rsk_specs(html: str) -> list[dict[str, str]]:
+    pairs: list[tuple[str, str]] = []
+    for label, value in re.findall(r"<dt[^>]*>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>", html, re.I | re.S):
+        pairs.append((label, value))
+    for block in re.findall(r'<div class="product-select"[\s\S]*?</div>\s*</div>\s*</div>', html, re.I):
+        label_m = re.search(r'class="product-select__label"[^>]*>(.*?)</span>', block, re.I | re.S)
+        values = re.findall(r'<label class="product-select__choice">[\s\S]*?<span>(.*?)</span>', block, re.I)
+        if label_m and values:
+            pairs.append((label_m.group(1), " / ".join(strip_tags(v) for v in values if strip_tags(v) and strip_tags(v) != "—")))
+    return unique_specs(pairs)
+
+
+def rsk_product_urls() -> list[str]:
+    urls: list[str] = []
+    for u in sitemap_locs(RSK + "/sitemap.xml"):
+        parts = [p for p in urlparse(u).path.split("/") if p]
+        if not parts or parts[0] != "katalog":
+            continue
+        if len(parts) >= 2 and parts[1] in RSK_SKIP:
+            continue
+        if len(parts) == 4 or (len(parts) == 3 and parts[1] == "lighting-installations"):
+            urls.append(u)
+    return sorted(set(urls))
+
+
+def sync_rsk(limit: int | None = None) -> list[dict[str, Any]]:
+    urls = rsk_product_urls()
+    if limit:
+        urls = urls[:limit]
+    print(f"RSK product urls: {len(urls)}", flush=True)
+
+    def one(u: str) -> dict[str, Any] | None:
+        try:
+            html = fetch(u)
+        except Exception as e:
+            print("  skip", u, e, flush=True)
+            return None
+        parts = [p for p in urlparse(u).path.split("/") if p]
+        ld = parse_json_ld(html)
+        specs = rsk_specs(html)
+        sku = str(ld.get("sku") or parts[-1])
+        name = str(ld.get("name") or sku)
+        images = []
+        raw_images = ld.get("image")
+        if isinstance(raw_images, list):
+            images = [str(x) for x in raw_images]
+        elif isinstance(raw_images, str):
+            images = [raw_images]
+        p = product_from_fields(
+            name=name,
+            sku=sku,
+            brand="РСК Групп",
+            brand_slug="rsk",
+            category=map_category("/".join(parts)),
+            series=parts[-1],
+            url=u,
+            html=html,
+            extra_specs=specs,
+        )
+        desc = strip_tags(str(ld.get("description") or ""))
+        return apply_media(p, brand_images(html, RSK, images, gallery_html=""), desc=desc, specs=specs)
+
+    products: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = [ex.submit(one, u) for u in urls]
+        for i, f in enumerate(as_completed(futs), 1):
+            p = f.result()
+            if p:
+                products.append(p)
+            if i % 40 == 0:
+                print(f"  RSK {i}/{len(urls)}", flush=True)
+    return products
+
+
 # ── PromLED API ─────────────────────────────────────────────────────────────
 
 PROMLED_API = "https://api.promled.com/api/v1"
@@ -863,6 +1230,9 @@ def main() -> None:
         "prospekt": lambda: sync_prospekt(limit),
         "varton": lambda: sync_varton(limit),
         "promled": sync_promled,
+        "faros": lambda: sync_faros(limit),
+        "rsk": lambda: sync_rsk(limit),
+        "niteos": lambda: sync_niteos(limit),
     }
     existing = [p for p in load_catalog() if p.get("brandSlug") != "efir"]
     if only in runners:
