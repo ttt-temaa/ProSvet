@@ -9,6 +9,8 @@ import { LeadForm } from "@/components/forms/LeadForm";
 import { pageMeta, jsonLdProduct } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ProductGallery } from "@/components/catalog/CatalogMedia";
+import { getBrand } from "@/data/brands";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export const dynamicParams = true;
 export const revalidate = 86400;
@@ -37,6 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
   if (!item || !cat) notFound();
   const mods = getSeriesProducts(item.brandSlug, item.series).filter((p) => p.slug !== item.slug);
   const images = item.images?.length ? item.images : [item.image];
+  const brand = getBrand(item.brandSlug);
 
   return (
     <Section className="pt-10">
@@ -61,9 +64,12 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
         <div className="grid gap-8 lg:grid-cols-2">
           <ProductGallery images={images} alt={`${item.name}, артикул ${item.sku}`} />
           <div>
-            <p className="text-sm text-muted">
-              {item.brand}
-              {item.series ? ` · серия ${item.series}` : ""} · {item.sku}
+            <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+              {brand ? <BrandLogo src={brand.logo} name={brand.name} size="md" /> : item.brand}
+              <span>
+                {item.series ? `серия ${item.series} · ` : ""}
+                {item.sku}
+              </span>
             </p>
             <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">{item.name}</h1>
             <p className="mt-4 text-muted">{item.description}</p>

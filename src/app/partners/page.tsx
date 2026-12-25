@@ -59,7 +59,7 @@ const why = [
 
 const partners = [
   { name: "FAROS", href: "https://faros.ru/", logo: "/images/designers/partners/faros.svg" },
-  { name: "Проспект", href: "https://prospektlt.ru/", logo: null },
+  { name: "Проспект", href: "https://prospektlt.ru/", logo: "/images/brands/prospekt.png" },
   { name: "PromLED", href: "https://promled.com/", logo: "/images/designers/partners/promled.svg" },
   { name: "VARTON", href: "https://varton.ru/", logo: "/images/designers/partners/varton.svg" },
   { name: "Niteos", href: "https://niteos.ru/", logo: "/images/designers/partners/niteos.png" },

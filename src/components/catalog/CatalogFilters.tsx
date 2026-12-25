@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { categories } from "@/data/products";
 import { brands } from "@/data/brands";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export function CatalogFilters({ brand, q }: { brand?: string; q?: string }) {
   const [open, setOpen] = useState(false);
@@ -18,7 +19,7 @@ export function CatalogFilters({ brand, q }: { brand?: string; q?: string }) {
       </fieldset>
       <fieldset>
         <legend className="mb-2 font-semibold">Производитель</legend>
-        <div className="grid gap-1">
+        <div className="grid gap-2">
           <a
             href={q ? `/catalog?q=${encodeURIComponent(q)}` : "/catalog"}
             className={!brand ? "font-semibold text-ink" : "text-muted hover:text-ink"}
@@ -33,9 +34,12 @@ export function CatalogFilters({ brand, q }: { brand?: string; q?: string }) {
               <a
                 key={b.slug}
                 href={`/catalog?${sp.toString()}`}
-                className={brand === b.slug ? "font-semibold text-ink" : "text-muted hover:text-ink"}
+                title={b.name}
+                className={`flex h-12 items-center rounded-xl border bg-white px-3 transition hover:border-ink ${
+                  brand === b.slug ? "border-ink" : "border-line"
+                }`}
               >
-                {b.name}
+                <BrandLogo src={b.logo} name={b.name} size="md" />
               </a>
             );
           })}

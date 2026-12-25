@@ -7,6 +7,8 @@ import { Container, Section } from "@/components/ui/Container";
 import { pageMeta } from "@/lib/seo";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
 import { Pagination } from "@/components/catalog/Pagination";
+import { BrandGrid } from "@/components/brand/BrandGrid";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export const revalidate = 86400;
 
@@ -59,12 +61,18 @@ export default async function CatalogPage({
             </a>
           </p>
         ) : null}
+        <div className="mt-8">
+          <BrandGrid active={activeBrand?.slug} />
+        </div>
         {activeBrand && (
-          <p className="mt-4 text-sm">
-            Производитель: <span className="font-semibold">{activeBrand.name}</span>{" "}
-            <a href={query ? `/catalog?q=${encodeURIComponent(query)}` : "/catalog"} className="underline">
-              сбросить
-            </a>
+          <p className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+            <BrandLogo src={activeBrand.logo} name={activeBrand.name} size="md" />
+            <span>
+              Производитель: <span className="font-semibold">{activeBrand.name}</span>{" "}
+              <a href={query ? `/catalog?q=${encodeURIComponent(query)}` : "/catalog"} className="underline">
+                сбросить
+              </a>
+            </span>
           </p>
         )}
         <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">

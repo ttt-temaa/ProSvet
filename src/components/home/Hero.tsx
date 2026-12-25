@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/Button";
 import { useLead } from "@/components/forms/LeadModal";
 
 const slides = [
-  { src: "/images/hero/factory.jpg", label: "Производство" },
-  { src: "/images/hero/school.jpg", label: "Школа" },
-  { src: "/images/hero/hospital.jpg", label: "Медицина" },
-  { src: "/images/hero/warehouse.jpg", label: "Склад" },
-  { src: "/images/hero/office.jpg", label: "Коммерция" },
-  { src: "/images/hero/park.jpg", label: "Парк" },
+  { src: "/images/hero/factory-hall.jpg", label: "Производство" },
+  { src: "/images/hero/school-classroom.jpg", label: "Школа" },
+  { src: "/images/hero/hospital-corridor.jpg", label: "Медицина" },
+  { src: "/images/hero/warehouse-aisle.jpg", label: "Склад" },
+  { src: "/images/hero/commerce-hall.jpg", label: "Коммерция" },
+  { src: "/images/hero/park-dusk.jpg", label: "Парк" },
 ];
 
 export function Hero() {

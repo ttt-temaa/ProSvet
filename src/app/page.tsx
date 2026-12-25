@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Hero } from "@/components/home/Hero";
 import { HomeProjects } from "@/components/home/HomeProjects";
+import { HomeReviews } from "@/components/home/HomeReviews";
 import { PaybackCalculator } from "@/components/calc/PaybackCalculator";
 import { HomeFaq } from "@/components/seo/HomeFaq";
 import { ServiceListing } from "@/components/services/ServiceListing";
@@ -8,7 +8,7 @@ import { CtaBand } from "@/components/ui/CtaBand";
 import { Button } from "@/components/ui/Button";
 import { Container, H2, Section } from "@/components/ui/Container";
 import { site } from "@/data/site";
-import { brands } from "@/data/brands";
+import { BrandGrid } from "@/components/brand/BrandGrid";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -81,19 +81,8 @@ export default function HomePage() {
             Подобрать оборудование
           </Button>
           <p className="mt-10 text-sm text-muted">Заводы-партнёры, чьи каталоги поставляем и монтируем</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {brands.map((b) => (
-              <Link
-                key={b.slug}
-                href={`/catalog?brand=${b.slug}`}
-                className="grid h-24 place-items-center rounded-2xl border border-line bg-soft px-3 text-center transition hover:border-ink"
-              >
-                <span>
-                  <span className="block text-lg font-semibold tracking-[-0.04em]">{b.short}</span>
-                  <span className="mt-1 block text-[11px] text-muted">{b.name}</span>
-                </span>
-              </Link>
-            ))}
+          <div className="mt-4">
+            <BrandGrid />
           </div>
         </Container>
       </Section>
@@ -153,22 +142,7 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      <Section className="bg-soft">
-        <Container>
-          <H2>Отзывы</H2>
-          <p className="mt-3 text-muted">[ОЖИДАЕМ ОТЗЫВЫ И БЛАГОДАРСТВЕННЫЕ ПИСЬМА ОТ КЛИЕНТА]</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="rounded-3xl bg-white p-6">
-                <div className="h-8 w-24 rounded bg-soft" />
-                <p className="mt-4 text-sm text-muted">Текст отзыва появится после получения материалов.</p>
-                <p className="mt-4 text-sm font-semibold">Имя / должность</p>
-                <p className="text-xs text-muted">Название организации</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
+      <HomeReviews />
 
       <HomeFaq />
 

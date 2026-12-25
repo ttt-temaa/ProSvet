@@ -17,6 +17,7 @@ const securityHeaders: Record<string, string> = {
     "form-action 'self'",
     "frame-ancestors 'none'",
     "object-src 'none'",
+    "frame-src 'self' https://yandex.ru https://yandex.com https://*.yandex.ru https://*.yandex.com",
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://mc.yandex.ru https://mc.yandex.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
