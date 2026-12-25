@@ -8,7 +8,7 @@ export type Brand = {
 };
 
 export const brands: Brand[] = [
-  { slug: "prospekt", name: "Проспект", short: "Проспект", site: "https://prospektlt.ru/catalog/", sync: "public", logo: "/images/brands/prospekt.png" },
+  { slug: "prospekt", name: "ТМ Проспект", short: "Проспект", site: "https://prospektlt.ru/catalog/", sync: "public", logo: "/images/brands/tm-prospekt.png" },
   { slug: "varton", name: "Varton", short: "Varton", site: "https://www.varton.ru/products/", sync: "public", logo: "/images/brands/varton.svg" },
   { slug: "promled", name: "PromLED", short: "PromLED", site: "https://promled.com/", sync: "api", logo: "/images/brands/promled.svg" },
   { slug: "faros", name: "FAROS", short: "FAROS", site: "https://faros.ru/product/", sync: "public", logo: "/images/brands/faros.svg" },
